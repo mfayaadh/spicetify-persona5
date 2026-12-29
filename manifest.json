@@ -1,0 +1,11 @@
+{
+  "name": "Persona 5 Royal",
+  "description": "Unofficial Persona 5 Royal theme: a red, black and white calling-card collage with a battle-menu library, a weakness-hit cut-in on play, ransom-note titles, Confidant panels, the P5 calendar and eight scenes.",
+  "preview": "preview.png",
+  "readme": "README.md",
+  "usercss": "Persona5/user.css",
+  "schemes": "Persona5/color.ini",
+  "include": ["https://mfayaadh.github.io/spicetify-persona5/Persona5/theme.js"],
+  "authors": [{ "name": "mfayaadh", "url": "https://github.com/mfayaadh" }],
+  "tags": ["persona", "red", "dark", "animated"]
+}

@@ -1,0 +1,2086 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One&family=Abril+Fatface&family=Special+Elite&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&display=swap");
+
+/* ==========================================================================
+   PERSONA 5 ROYAL — Spicetify Theme  ("Take Your Heart")
+   A phantom-thief collage: the angular red pattern, torn paper, ransom-note
+   letters, sticker stars, white rims, red over white selections.
+   Everything is CSS/SVG drawn for this theme: no image files, no game art.
+   theme.js adds the calendar, the Confidant card, the name tag, the page tag,
+   the "HOLD UP!" bubble, the page transition and the song-change splash.
+
+   Performance rules (learned on Persona 4): the backgrounds are static; only
+   small elements animate, and only transform/opacity. No overlays on top of
+   the UI, no mix-blend-mode, no backdrop-filter.
+   ========================================================================== */
+
+:root {
+  --p5-red: var(--spice-button, #e3001b);
+  --p5-red-rgb: var(--spice-rgb-button, 227, 0, 27);
+  --p5-red-hot: var(--spice-button-active, #ff1f35);
+  --p5-on: var(--p5-on-accent, #ffffff);
+  --p5-ink: #0b0a0c;
+  --p5-ink-rgb: 11, 10, 12;
+  --p5-white: #ffffff;
+  --p5-cyan: #ffffff;      /* second accent: white paper behind red (no blue: P5R's UI has none) */
+  --p5-pink: #ffffff;      /* volume */
+  --p5-accent-transition: 0s;
+
+  --p5-display: "Anton", "Impact", "Arial Narrow Bold", sans-serif;
+  --p5-heavy: "Bowlby One", "Anton", "Impact", sans-serif;
+  --p5-serif: "Abril Fatface", "Didot", serif;
+  --p5-type: "Special Elite", "Courier New", monospace;
+  --p5-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --p5-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --p5-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --p5-star: polygon(50% 0%, 61.8% 33.8%, 97.6% 34.5%, 69% 56.2%, 79.4% 90.5%, 50% 70%, 20.6% 90.5%, 31% 56.2%, 2.4% 34.5%, 38.2% 33.8%);
+  --p5-burst: polygon(50% 0%, 59.8% 13.3%, 75% 6.7%, 76.9% 23.1%, 93.3% 25%, 86.7% 40.2%, 100% 50%, 86.7% 59.8%, 93.3% 75%, 76.9% 76.9%, 75% 93.3%, 59.8% 86.7%, 50% 100%, 40.2% 86.7%, 25% 93.3%, 23.1% 76.9%, 6.7% 75%, 13.3% 59.8%, 0% 50%, 13.3% 40.2%, 6.7% 25%, 23.1% 23.1%, 25% 6.7%, 40.2% 13.3%);
+  --p5-spiky: polygon(0% 18%, 14% 22%, 10% 0%, 30% 16%, 42% 2%, 52% 18%, 70% 4%, 72% 20%, 94% 8%, 86% 30%, 100% 40%, 88% 54%, 100% 72%, 82% 74%, 90% 100%, 66% 84%, 54% 98%, 44% 82%, 24% 96%, 24% 78%, 2% 88%, 12% 62%, 0% 50%, 10% 36%);
+  --p5-sel-a: polygon(0.6% 14%, 100% 0%, 98.8% 100%, 0% 84%);
+  --p5-sel-b: polygon(0% 4%, 99.2% 12%, 100% 88%, 1.2% 100%);
+
+  --p5-ico-prev: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M22 4h-5l-7 8 7 8h5l-7-8z M14 4H9l-7 8 7 8h5l-7-8z'/></svg>");
+  --p5-ico-next: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 4h5l7 8-7 8H2l7-8z M10 4h5l7 8-7 8h-5l7-8z'/></svg>");
+  --p5-ico-shuffle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='3' stroke-linejoin='round'><path d='M2 7h4.5l9 10H19'/><path d='M2 17h4.5l9-10H19'/></g><path d='M18 2.5l5 4.5-5 4.5z M18 12.5l5 4.5-5 4.5z'/></svg>");
+  --p5-ico-repeat: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='none' stroke='black' stroke-width='3' stroke-linejoin='round'><path d='M4 13V9.5A3.5 3.5 0 0 1 7.5 6H17'/><path d='M20 11v3.5a3.5 3.5 0 0 1-3.5 3.5H7'/></g><path d='M16 1.5l6 4.5-6 4.5z M8 13.5L2 18l6 4.5z'/></svg>");
+
+  --p5-halftone: radial-gradient(rgba(0, 0, 0, 0.35) 32%, transparent 36%) 0 0 / 9px 9px;
+  --p5-stripes: repeating-linear-gradient(-60deg, rgba(0, 0, 0, 0.22) 0 6px, transparent 6px 12px);
+
+  /* generated: P5 pattern tiles, sticker stars, jagged and torn edges */
+%GEN%
+}
+:root.p5-animate-accent { --p5-accent-transition: 0.35s; }
+
+/* ==========================================================================
+   Scenes: the angular pattern behind everything, split by a diagonal slab
+   of a second pattern, like the pause menu.
+   ========================================================================== */
+.Root__top-container {
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--p5-ink);
+}
+body.p5-bg .Root__top-container { background: var(--p5-pat-a) 0 0 / var(--p5-pat-size, 320px), var(--p5-ink); }
+body.p5-bg .Root__top-container::before,
+body.p5-bg .Root__top-container::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+/* the slab: second pattern, cut diagonally, with a white edge */
+body.p5-bg .Root__top-container::before {
+  inset: 0;
+  background: var(--p5-pat-b) 0 0 / 320px 320px;
+  clip-path: polygon(64% 0, 100% 0, 100% 100%, 50% 100%);
+  filter: drop-shadow(-6px 0 0 #fff);
+  animation: p5-slab-in 0.9s 0.2s var(--p5-out) both;
+}
+/* halftone and a dark edge so the panels stand out */
+body.p5-bg .Root__top-container::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 40% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
+    var(--p5-halftone);
+  opacity: 0.8;
+}
+@keyframes p5-slab-in {
+  from { transform: translateX(40%); }
+  to   { transform: none; }
+}
+body.p5-scene-phantom  { --p5-pat-a: var(--p5-pat-phantom);  --p5-pat-b: var(--p5-pat-card); }
+body.p5-scene-mementos { --p5-pat-a: var(--p5-pat-mementos); --p5-pat-b: var(--p5-pat-phantom); }
+body.p5-scene-velvet   { --p5-pat-a: var(--p5-pat-velvet);   --p5-pat-b: var(--p5-pat-card); }
+body.p5-scene-card     { --p5-pat-a: var(--p5-pat-stars);    --p5-pat-b: var(--p5-pat-phantom); --p5-pat-size: 420px; }
+/* Royal (default): the official site's look, red halftone torn diagonally
+   into black stars, with a white paper edge */
+body.p5-bg.p5-scene-royal .Root__top-container {
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.22) 32%, transparent 35%) 0 0 / 9px 9px,
+    linear-gradient(150deg, #f0102a 0%, #d0001a 45%, #96000f 100%);
+}
+body.p5-bg.p5-scene-royal .Root__top-container::before {
+  background: var(--p5-pat-stars-dark) 0 0 / 420px 420px;
+  clip-path: polygon(0 86%, 6% 83%, 9% 85%, 17% 78%, 21% 80%, 30% 71%, 34% 73%, 42% 64%, 47% 66%, 55% 56%, 59% 58%, 67% 48%, 71% 50%, 79% 40%, 84% 42%, 91% 33%, 95% 35%, 100% 29%, 100% 100%, 0 100%);
+  filter: drop-shadow(0 -7px 0 #fff) drop-shadow(0 -3px 0 #0b0a0c);
+}
+body.p5-bg.p5-scene-royal .Root__top-container::after {
+  background: radial-gradient(ellipse at 40% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+/* in-game stills (assets/); theme.js points --p5-img-* at GitHub Pages for Marketplace installs */
+body.p5-bg.p5-scene-tokyo .Root__top-container {
+  background: var(--p5-img-tokyo, url("p5-bg-tokyo.jpg")) center 30% / cover no-repeat, #000;
+}
+body.p5-bg.p5-scene-shibuya .Root__top-container {
+  background: var(--p5-img-shibuya, url("p5-bg-shibuya.jpg")) center 20% / cover no-repeat, #c00;
+}
+body.p5-bg.p5-scene-billboard .Root__top-container {
+  background: var(--p5-img-billboard, url("p5-bg-billboard.jpg")) center 30% / cover no-repeat, #c00;
+}
+body.p5-bg:is(.p5-scene-tokyo, .p5-scene-shibuya, .p5-scene-billboard) .Root__top-container::before { display: none; }
+body.p5-bg:is(.p5-scene-tokyo, .p5-scene-shibuya, .p5-scene-billboard) .Root__top-container::after {
+  background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+}
+body.p5-bg.p5-scene-card .Root__globalNav { background: var(--p5-ink) !important; box-shadow: 0 3px 0 var(--p5-red); }
+
+/* Panels sit on the collage, a little see-through. The library has no box:
+   its rows are the boxes (see below). */
+body.p5-bg .Root__nav-bar > nav { background: transparent !important; }
+body.p5-bg .Root__main-view,
+body.p5-bg .Root__right-sidebar > div:first-child {
+  background-color: rgba(var(--spice-rgb-main), 0.9) !important;
+}
+body.p5-bg .Root__now-playing-bar,
+body.p5-bg:not(.p5-scene-card) .Root__globalNav { background-color: transparent !important; }
+body.p5-bg .main-view-container,
+body.p5-bg .main-view-container__scroll-node,
+body.p5-bg .main-view-container__scroll-node-child,
+body.p5-bg .main-yourLibraryX-library,
+body.p5-bg .main-yourLibraryX-libraryContainer,
+body.p5-bg .main-yourLibraryX-header,
+body.p5-bg .main-buddyFeed-container,
+body.p5-bg .Root__nav-bar > nav > div,
+body.p5-bg .main-home-filterChipsSection { background-color: transparent !important; }
+body.p5-bg .main-topBar-background { background-color: rgba(var(--spice-rgb-main), 0.94) !important; }
+body.p5-bg .main-entityHeader-backgroundColor,
+body.p5-bg .main-actionBarBackground-background,
+body.p5-bg .main-home-homeHeader { opacity: 0.5; }
+body.p5-bg .Root__right-sidebar {
+  --background-base: transparent;
+  --background-elevated-base: rgba(var(--spice-rgb-main-elevated), 0.8);
+  --background-elevated-highlight: rgba(var(--spice-rgb-highlight), 0.85);
+}
+
+/* ==========================================================================
+   Panel shapes. theme.js puts a .p5-decor element in each panel's grid area,
+   painted behind the panel, so outlines and stickers can spill into the gaps.
+   ========================================================================== */
+.Root__nav-bar,
+.Root__right-sidebar {
+  background: transparent !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+}
+.Root__main-view { z-index: 1; }
+.p5-decor { position: relative; z-index: 0; pointer-events: none; }
+.p5-decor i { position: absolute; display: block; }
+.p5-decor-left-sidebar  { grid-area: left-sidebar; }
+.p5-decor-main-view     { grid-area: main-view; }
+.p5-decor-right-sidebar { grid-area: right-sidebar; }
+/* stickers */
+.p5-decor i.p5-st-white, .p5-decor i.p5-st-red, .p5-decor i.p5-st-ink {
+  z-index: 3;
+  background: center / contain no-repeat;
+  filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.45));
+}
+.p5-decor i.p5-st-white { background-image: var(--p5-star-white); }
+.p5-decor i.p5-st-red   { background-image: var(--p5-star-red); }
+.p5-decor i.p5-st-ink   { background-image: var(--p5-star-ink); }
+@keyframes p5-wiggle {
+  0%, 100% { rotate: -8deg; scale: 1; }
+  50%      { rotate: 8deg; scale: 1.08; }
+}
+
+/* ---- Library: the battle-command / pause menu. No box: every row is a black
+   tag with a white rim, tilted its own way, the name big and the details
+   underneath like "ATTACK / Use Melee Weapon"; the cover is the round button. */
+.Root__nav-bar > nav { container-type: inline-size; border-radius: 0 !important; }
+.Root__nav-bar > nav > div { border-radius: 0 !important; }
+/* the pause menu's big shapes: a white diagonal band with a black one beside it */
+.p5-decor-left-sidebar i:nth-child(1) {
+  inset: -60px -60px -8px -8px;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.1) 30%, transparent 33%) 0 0 / 7px 7px, #f1efec;
+  clip-path: polygon(34% 0, 70% 0, 30% 100%, 0 100%, 0 64%);
+}
+.p5-decor-left-sidebar i:nth-child(2) {
+  inset: -60px -60px -8px -8px;
+  background: #0b0a0c;
+  clip-path: polygon(70% 0, 88% 0, 48% 100%, 30% 100%);
+}
+.p5-decor-left-sidebar i:nth-child(3) {          /* red shard at the bottom */
+  left: -8px;
+  bottom: -8px;
+  width: 70%;
+  height: 120px;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(0 40%, 100% 100%, 0 100%);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+.p5-decor-left-sidebar i:nth-child(4) { right: -34px; top: 40px; width: 50px; height: 50px; rotate: 12deg; }
+.p5-decor-left-sidebar i:nth-child(5),
+.p5-decor-left-sidebar i:nth-child(6) { display: none; }
+
+/* header: "Your Library" like the site's "Protagonist" tag: white box, black
+   rim, the first letter big in a red box */
+.main-yourLibraryX-library [class*="sortButton"] *,
+.main-yourLibraryX-library [role="search"] svg {
+  -webkit-text-stroke: 3px #0b0a0c;
+  paint-order: stroke fill;
+}
+.main-yourLibraryX-header h1 {
+  display: inline-block;
+  padding: 0 12px 2px 4px;
+  font-family: var(--p5-serif) !important;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.01em;
+  color: #0b0a0c !important;
+  background: #fff;
+  box-shadow: 0 0 0 3px #0b0a0c, 0 0 0 6px #fff, 5px 6px 0 6px rgba(0, 0, 0, 0.5);
+  transform: rotate(-3deg);
+  text-shadow: none !important;
+}
+.main-yourLibraryX-header h1::first-letter {
+  float: left;
+  margin: 2px 6px 0 0;
+  padding: 2px 6px 0;
+  font-family: var(--p5-heavy);
+  font-size: 30px;
+  line-height: 1;
+  color: #fff;
+  background: var(--spice-button, var(--p5-red));
+}
+
+/* rows: the tag is the row's inner box (clipped); the row itself carries the
+   white rim and, when picked, the red shard, as drop-shadows of that shape */
+.main-yourLibraryX-listItem {
+  --p5-tilt: -2deg;
+  --p5-fan: 0px;
+  border-radius: 0 !important;
+  background: none !important;
+  margin-left: var(--p5-fan);
+  width: calc(100% - var(--p5-fan) - 16px);
+  rotate: var(--p5-tilt);
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff);
+  transition: translate 0.3s var(--p5-spring), scale 0.3s var(--p5-spring), filter 0.2s ease;
+}
+.main-yourLibraryX-listItem[aria-rowindex$="1"], .main-yourLibraryX-listItem[aria-rowindex$="5"], .main-yourLibraryX-listItem[aria-rowindex$="8"] { --p5-tilt: 0.8deg; --p5-fan: 14px; }
+.main-yourLibraryX-listItem[aria-rowindex$="2"], .main-yourLibraryX-listItem[aria-rowindex$="7"] { --p5-tilt: -0.6deg; --p5-fan: 26px; }
+.main-yourLibraryX-listItem[aria-rowindex$="3"], .main-yourLibraryX-listItem[aria-rowindex$="9"] { --p5-tilt: 1.2deg; --p5-fan: 8px; }
+.main-yourLibraryX-listItem[aria-rowindex$="4"], .main-yourLibraryX-listItem[aria-rowindex$="0"] { --p5-tilt: -1.2deg; --p5-fan: 20px; }
+.main-yourLibraryX-listItem > div > [class*="legacy-box"] {
+  background: #0b0a0c !important;
+  border-radius: 0 !important;
+  clip-path: polygon(1.5% 9%, 98% 0, 100% 88%, 0 100%);
+}
+.main-yourLibraryX-listItem[aria-rowindex$="1"] > div > [class*="legacy-box"],
+.main-yourLibraryX-listItem[aria-rowindex$="4"] > div > [class*="legacy-box"],
+.main-yourLibraryX-listItem[aria-rowindex$="7"] > div > [class*="legacy-box"] { clip-path: polygon(0 0, 99% 10%, 97.5% 100%, 1.5% 90%); }
+.main-yourLibraryX-listItem[aria-rowindex$="2"] > div > [class*="legacy-box"],
+.main-yourLibraryX-listItem[aria-rowindex$="6"] > div > [class*="legacy-box"] { clip-path: polygon(2.5% 0, 100% 6%, 98.5% 94%, 0 100%); }
+/* name: big, heavy, first letter bigger */
+.main-yourLibraryX-listItem p:first-child > [class*="line-clamp"] {
+  font-family: var(--p5-display) !important;
+  font-size: 21px !important;
+  font-weight: 400 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff !important;
+}
+.main-yourLibraryX-listItem p:first-child > [class*="line-clamp"]::first-letter { font-size: 1.4em; }
+/* details underneath, white with a black rim */
+.main-yourLibraryX-listItem p:first-child + div p,
+.main-yourLibraryX-listItem p:first-child + div p * {
+  font: italic 700 14px/1.2 var(--p5-cond) !important;
+  letter-spacing: 0.02em;
+  color: #fff !important;
+  -webkit-text-stroke: 3px #0b0a0c;
+  paint-order: stroke fill;
+}
+.main-yourLibraryX-listItem p:first-child + div p svg { fill: var(--p5-red) !important; -webkit-text-stroke: 0; }
+/* idle: the tags bob a little, each on its own beat, like the game's menus */
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="1"],
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="6"] { animation-delay: -0.6s; }
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="2"],
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="7"] { animation-delay: -1.3s; }
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="3"],
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="8"] { animation-delay: -1.9s; }
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="4"],
+body:not(.p5-still) .main-yourLibraryX-listItem[aria-rowindex$="9"] { animation-delay: -2.6s; }
+@keyframes p5-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+/* the cover: a round button with white and black rings */
+.main-yourLibraryX-listItem img,
+.main-yourLibraryX-listItem [class*="legacy-box"] > div:nth-child(3) > div > div > div {
+  border-radius: 50% !important;
+}
+.main-yourLibraryX-listItem [class*="legacy-box"] > div:nth-child(3) img {
+  box-shadow: 0 0 0 2px #0b0a0c, 0 0 0 4px #fff;
+  transition: transform 0.35s var(--p5-spring);
+}
+/* picked / hovered: steps out with a red shard behind it */
+.main-yourLibraryX-listItem:hover,
+.main-yourLibraryX-listItem:focus-within {
+  translate: 10px 0;
+  scale: 1.04;
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+          drop-shadow(-24px 9px 0 var(--spice-button, var(--p5-red))) drop-shadow(6px -5px 0 var(--p5-cyan));
+}
+[role="presentation"]:has(> .main-yourLibraryX-listItem:hover),
+[role="presentation"]:has(> .main-yourLibraryX-listItem:focus-within) { z-index: 3; }
+.main-yourLibraryX-listItem:hover p:first-child > [class*="line-clamp"]::first-letter,
+.main-yourLibraryX-listItem:focus-within p:first-child > [class*="line-clamp"]::first-letter { color: var(--p5-gold); }
+.main-yourLibraryX-listItem:hover img { transform: scale(1.08); }
+/* Spotify's own hover/selected tints inside the box */
+.main-yourLibraryX-listItem [class*="legacy-box"]::before,
+.main-yourLibraryX-listItem [class*="legacy-box"]::after { background: transparent !important; opacity: 0 !important; }
+/* the playlist that is playing: a red tag */
+.main-yourLibraryX-listItem:has([class*="line-clamp"][style*="color"]) > div > [class*="legacy-box"],
+.main-yourLibraryX-listItem[aria-selected="true"] > div > [class*="legacy-box"] {
+  background: var(--spice-button, var(--p5-red)) !important;
+}
+
+/* ---- Main view: the official site's box: black, a thick white frame with a
+   thin black line outside it, slightly out of square, and a red shard behind ---- */
+.Root__main-view {
+  position: relative;
+  border-radius: 0 !important;
+  overflow: hidden;
+  clip-path: polygon(0 2.6%, 100% 0, 98.6% 100%, 1.2% 97.4%);
+}
+.Root__main-view [data-testid="topbar"] > div:first-child { border-radius: 0 !important; }
+.p5-decor-main-view i:nth-child(1) {             /* red shard, bottom right */
+  inset: 14px -18px -16px 30%;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(30% 0, 100% 4%, 96% 100%, 0 100%);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+.p5-decor-main-view i:nth-child(2) {             /* thin black line */
+  inset: -12px;
+  background: #0b0a0c;
+  clip-path: polygon(0 2.6%, 100% 0, 98.6% 100%, 1.2% 97.4%);
+}
+.p5-decor-main-view i:nth-child(3) {             /* thick white frame */
+  inset: -9px;
+  background: #fff;
+  clip-path: polygon(0 2.6%, 100% 0, 98.6% 100%, 1.2% 97.4%);
+}
+.p5-decor-main-view i:nth-child(4) { left: -30px; top: -26px; width: 60px; height: 60px; rotate: -14deg; }
+.p5-decor-main-view i:nth-child(5) { right: -24px; bottom: 50px; width: 44px; height: 44px; rotate: 18deg; }
+.p5-decor-main-view i:nth-child(6) { display: none; }
+
+/* ---- Right sidebar: the same box, tilted the other way ---- */
+.Root__right-sidebar > div:first-child {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 2.2%, 97.4% 100%, 2.4% 97.8%);
+}
+.p5-decor-right-sidebar i:nth-child(1) {          /* red shard, left */
+  inset: 30% 30% -14px -18px;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(0 6%, 100% 0, 80% 100%, 4% 100%);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+.p5-decor-right-sidebar i:nth-child(2) {
+  inset: -12px;
+  background: #0b0a0c;
+  clip-path: polygon(0 0, 100% 2.2%, 97.4% 100%, 2.4% 97.8%);
+}
+.p5-decor-right-sidebar i:nth-child(3) {
+  inset: -9px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 2.2%, 97.4% 100%, 2.4% 97.8%);
+}
+.p5-decor-right-sidebar i:nth-child(4) { right: -20px; bottom: 26%; width: 52px; height: 52px; rotate: 16deg; }
+.p5-decor-right-sidebar i:nth-child(5),
+.p5-decor-right-sidebar i:nth-child(6) { display: none; }
+#p5-phone-bar { display: none; }
+
+/* a thin red/white bar across the top of the main view */
+.Root__main-view::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 4;
+  background: linear-gradient(100deg, var(--p5-red) 0 70%, transparent 70% 71%, var(--p5-cyan) 71%);
+  pointer-events: none;
+}
+.main-view-container { position: relative; }
+
+/* ---------- Page change: new content swings in (theme.js) ---------- */
+.Root__main-view.p5-nav .main-view-container__scroll-node-child {
+  animation: p5-content-in 0.6s var(--p5-out) both;
+}
+@keyframes p5-content-in {
+  0%   { opacity: 0; transform: translateX(70px) skewX(-6deg); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ---------- Page transition: a menu cut. A black blade, a red one and a thin
+   white one cross the panel in 0.32 s; nothing spins, nothing lingers ---------- */
+#p5-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+#p5-wipe span {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  transform: translateX(-70vw) skewX(-24deg);
+}
+#p5-wipe span:nth-child(1) { width: 38%; background: #0b0a0c; box-shadow: 6px 0 0 #fff; }
+#p5-wipe span:nth-child(2) { width: 9%; background: var(--spice-button, var(--p5-red)); }
+#p5-wipe span:nth-child(3) { width: 1.6%; background: #fff; }
+#p5-wipe.p5-go { visibility: visible; }
+#p5-wipe.p5-go span:nth-child(1) { animation: p5-blade 0.32s cubic-bezier(0.7, 0, 0.3, 1) both; }
+#p5-wipe.p5-go span:nth-child(2) { animation: p5-blade 0.32s 0.04s cubic-bezier(0.7, 0, 0.3, 1) both; }
+#p5-wipe.p5-go span:nth-child(3) { animation: p5-blade 0.32s 0.07s cubic-bezier(0.7, 0, 0.3, 1) both; }
+@keyframes p5-blade {
+  0%   { transform: translateX(-70vw) skewX(-24deg); }
+  100% { transform: translateX(120vw) skewX(-24deg); }
+}
+
+/* ==========================================================================
+   Ransom-note letters (theme.js builds them for its own labels only).
+   Mostly white on black, some inverted, a few red; fonts and angles vary.
+   ========================================================================== */
+.p5-ransom { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 1px; white-space: nowrap; }
+.p5-ransom i {
+  display: inline-block;
+  padding: 0.02em 0.12em 0;
+  font-style: normal;
+  line-height: 1.05;
+  color: #fff;
+  background: #000;
+  font-family: var(--p5-display);
+  white-space: pre;
+}
+.p5-ransom i.p5-sp { background: none; width: 0.3em; padding: 0; }
+.p5-ransom i:nth-child(7n+1) { transform: rotate(-6deg); }
+.p5-ransom i:nth-child(7n+2) { color: #000; background: #fff; font-family: var(--p5-serif); transform: rotate(4deg) translateY(0.06em); box-shadow: 0 0 0 0.06em #000; }
+.p5-ransom i:nth-child(7n+3) { font-family: var(--p5-heavy); font-size: 0.86em; transform: rotate(-2deg) translateY(-0.04em); }
+.p5-ransom i:nth-child(7n+4) { background: var(--p5-red); font-family: var(--p5-display); transform: rotate(7deg) scale(1.1); }
+.p5-ransom i:nth-child(7n+5) { color: #000; background: #fff; font-family: var(--p5-type); font-weight: 700; transform: rotate(-8deg); box-shadow: 0 0 0 0.06em #000; }
+.p5-ransom i:nth-child(7n+6) { background: none; color: #fff; font-family: var(--p5-heavy); -webkit-text-stroke: 0.08em #000; paint-order: stroke fill; transform: rotate(3deg) scale(1.15); }
+.p5-ransom i:nth-child(7n)   { font-family: var(--p5-serif); font-size: 1.12em; transform: rotate(-3deg) translateY(0.04em); }
+
+/* ---------- Page tag (theme.js): where you are, top right ---------- */
+#p5-page-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  pointer-events: none;
+  transform: rotate(3deg);
+  filter: drop-shadow(3px 3px 0 var(--p5-red));
+}
+#p5-page-tag::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: var(--p5-star-white) center / contain no-repeat;
+}
+#p5-page-tag.p5-swing .p5-ransom i { animation: p5-drop 0.45s var(--p5-spring) both; animation-delay: calc(var(--i) * 0.03s); }
+@keyframes p5-spin { to { transform: rotate(360deg); } }
+@keyframes p5-drop {
+  0%   { opacity: 0; translate: 0 -24px; rotate: -30deg; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+
+/* ---------- Headings: white, black outline, red shadow ---------- */
+.Root__main-view h1,
+.main-entityHeader-title,
+.main-entityHeader-title h1 {
+  font-family: var(--p5-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+  color: var(--p5-white);
+  -webkit-text-stroke: 0.09em #000;
+  paint-order: stroke fill;
+  text-shadow: 0.07em 0.07em 0 var(--p5-red);
+}
+.main-entityHeader-title {
+  transform-origin: left center;
+  animation: p5-slam 0.6s 0.1s var(--p5-spring) both;
+}
+@keyframes p5-slam {
+  0%   { transform: scale(1.5) rotate(-4deg); opacity: 0; }
+  100% { transform: rotate(-1.5deg); opacity: 1; }
+}
+/* section titles like the site's "Protagonist": a white box with a black
+   rim, the first letter big in a red box */
+.Root__main-view section h2,
+.main-shelf-title {
+  display: inline-block;
+  margin: 6px 0 4px 6px !important;
+  padding: 0 14px 2px 4px;
+  font-family: var(--p5-serif) !important;
+  font-size: 26px !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.01em;
+  color: var(--p5-ink) !important;
+  background: var(--p5-white);
+  box-shadow: 0 0 0 3px #0b0a0c, 0 0 0 6px #fff, 6px 7px 0 6px rgba(0, 0, 0, 0.55);
+  transform: rotate(-2deg);
+}
+.Root__main-view section h2::first-letter,
+.main-shelf-title::first-letter {
+  float: left;
+  margin: 3px 6px 0 0;
+  padding: 2px 6px 0;
+  font-family: var(--p5-heavy);
+  font-size: 32px;
+  line-height: 1;
+  color: #fff;
+  background: var(--spice-button, var(--p5-red));
+}
+.Root__main-view section h2 a,
+.main-shelf-title a { color: var(--p5-ink) !important; }
+
+/* ---------- Track list: P5 selection (red over white, breathing) ---------- */
+.main-trackList-trackListRow {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+}
+.main-trackList-trackListRow::before,
+.main-trackList-trackListRow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: left center;
+  clip-path: var(--p5-sel-a);
+  transition: opacity 0.12s ease, transform 0.3s var(--p5-spring);
+}
+.main-trackList-trackListRow::before { inset: -3px -6px -3px 8px; background: var(--p5-cyan); }
+.main-trackList-trackListRow::after { background: var(--p5-red); }
+.main-trackList-trackListRow:hover::before,
+.main-trackList-trackListRow:hover::after,
+.main-trackList-trackListRow:focus-within::before,
+.main-trackList-trackListRow:focus-within::after {
+  opacity: 1;
+  transform: none;
+  animation: p5-breathe 1.6s ease-in-out infinite alternate;
+}
+.main-trackList-trackListRow:hover::before { animation-delay: -0.8s; }
+.main-trackList-trackListRow:hover,
+.main-trackList-trackListRow:focus-within { background: transparent !important; }
+.main-trackList-trackListRow:hover *,
+.main-trackList-trackListRow:focus-within * { color: var(--p5-on) !important; }
+.main-trackList-trackListRow:hover svg { fill: var(--p5-on); }
+.main-trackList-selected,
+.main-trackList-trackListRow[aria-selected="true"] { background-color: rgba(var(--p5-red-rgb), 0.25) !important; }
+/* the row number: big italic, like a party level */
+.main-trackList-rowSectionIndex,
+.main-trackList-number {
+  font-family: var(--p5-display) !important;
+  font-size: 20px !important;
+  font-style: italic;
+  -webkit-text-stroke: 0.06em #000;
+  paint-order: stroke fill;
+}
+/* the playing track gets a red wedge */
+.main-trackList-trackListRow:has([class*="playingIcon"]):not(:hover)::after {
+  opacity: 1;
+  transform: none;
+  clip-path: polygon(0 0, 6px 0, 14px 50%, 6px 100%, 0 100%);
+}
+
+/* Filter chips */
+[data-encore-id="chip"] { transition: transform 0.3s var(--p5-spring); }
+[data-encore-id="chip"]:hover { transform: translateY(-2px) rotate(-2deg); }
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"],
+[data-encore-id="chip"]:not([class*="legacy-chip"]):is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--p5-red) !important;
+  color: var(--p5-on) !important;
+  box-shadow: -3px -2px 0 var(--p5-cyan);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+
+/* ==========================================================================
+   Calendar (theme.js): the in-game date as one SVG in three passes, like a
+   sticker: thick white edge, black edge, white face. It hangs below the top
+   bar over the corner of the phone. Click = next scene.
+   ========================================================================== */
+.Root__globalNav { z-index: 7; }
+#p5-calendar {
+  position: relative;
+  width: 140px;
+  height: 48px;
+  margin: 0 14px 0 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  flex: none;
+  align-self: flex-start;
+  transition: transform 0.35s var(--p5-spring);
+}
+#p5-calendar:hover { transform: scale(1.05) rotate(-2deg); }
+#p5-calendar:focus-visible { outline: 3px solid var(--p5-cyan); outline-offset: 2px; }
+#p5-calendar.p5-floating { position: fixed; top: 4px; right: 230px; z-index: 100; }
+#p5-calendar .p5-cal-svg {
+  position: absolute;
+  left: -8px;
+  top: -12px;
+  width: 156px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.45));
+}
+.p5-cal-svg text { font-weight: 400; }
+.p5-cal-svg .p5-c-edge-w { fill: #fff; stroke: #fff; stroke-width: 58px; stroke-linejoin: round; }
+.p5-cal-svg .p5-c-edge-w polygon { stroke-width: 26px; stroke-linejoin: miter; }
+.p5-cal-svg .p5-c-edge-w .p5-c-week { stroke-width: 34px; }
+.p5-cal-svg .p5-c-edge-w .p5-c-time { stroke-width: 18px; }
+.p5-cal-svg .p5-c-edge-k { fill: #000; stroke: #000; stroke-width: 34px; stroke-linejoin: round; }
+.p5-cal-svg .p5-c-edge-k polygon { stroke-width: 0; }
+.p5-cal-svg .p5-c-edge-k .p5-c-week { stroke-width: 18px; }
+.p5-cal-svg .p5-c-edge-k .p5-c-time { stroke-width: 0; }
+.p5-cal-svg .p5-c-wxbox { fill: #fff; }
+/* face: white digits; weekday black with a white rim (red on Sunday) */
+.p5-cal-svg .p5-c-face { fill: #fff; stroke: none; }
+.p5-cal-svg .p5-c-face .p5-c-week { fill: #111; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.p5-cal-svg .p5-c-face .p5-c-time { fill: #000; }
+.p5-cal-svg.p5-c-sun .p5-c-face .p5-c-week { fill: var(--p5-red); }
+
+/* day change / scene change: the date slams back in, piece by piece */
+.p5-cal-svg g[class*="p5-c-"] { transform-box: fill-box; transform-origin: center; }
+#p5-calendar.p5-flip .p5-cal-svg { animation: p5-cal-slam 0.55s var(--p5-spring) both; }
+#p5-calendar.p5-flip .p5-c-f-day { animation: p5-cal-pop 0.5s 0.1s var(--p5-spring) both; }
+#p5-calendar.p5-flip .p5-c-f-week { animation: p5-cal-pop 0.5s 0.2s var(--p5-spring) both; }
+#p5-calendar.p5-flip .p5-c-wx { animation: p5-pop-spin 0.7s 0.15s var(--p5-spring) both; }
+@keyframes p5-cal-slam {
+  0%   { transform: scale(1.5) rotate(-10deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes p5-cal-pop {
+  0%   { scale: 0.3; }
+  100% { scale: 1; }
+}
+@keyframes p5-pop-spin {
+  0%   { scale: 0; rotate: -200deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+/* the page tag moves left so the calendar can hang over the corner */
+#p5-page-tag {
+  grid-area: main-view;
+  position: absolute;
+  top: -17px;
+  left: 46px;
+  right: auto;
+  z-index: 8;
+  transform: rotate(-3deg);
+}
+.main-view-container__scroll-node-child > *:first-child { scroll-margin-top: 0; }
+
+/* ==========================================================================
+   Now playing bar: a party-list row (black, jagged white outline) with the
+   title on a red band over white.
+   ========================================================================== */
+.Root__now-playing-bar {
+  position: relative;
+  background: transparent !important;
+  padding: 18px 16px 12px !important;
+  overflow: visible !important;
+}
+.main-nowPlayingBar-container {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+  min-height: 78px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.main-nowPlayingBar-container::before,
+.main-nowPlayingBar-container::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.main-nowPlayingBar-container::before {        /* white jagged outline */
+  z-index: -4;
+  inset: -6px;
+  background: #fff;
+  clip-path: var(--p5-jag-small);
+  filter: drop-shadow(0 0 0 #000);
+}
+.main-nowPlayingBar-container::after {         /* black body */
+  z-index: -3;
+  inset: 0;
+  background: var(--p5-halftone), var(--p5-ink);
+  background-color: var(--p5-ink);
+  clip-path: polygon(0 4%, 100% 0, 99.6% 100%, 0.2% 96%);
+}
+.main-nowPlayingBar-left { position: relative; }
+.main-nowPlayingBar-left::before,
+.main-nowPlayingBar-left::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: -10px;
+  width: calc(100% + 34px);
+  max-width: 470px;
+  pointer-events: none;
+}
+.main-nowPlayingBar-left::before {             /* white, breathing */
+  z-index: -2;
+  left: -2px;
+  background: var(--p5-cyan);
+  clip-path: polygon(0 14%, 100% 4%, 95% 100%, 0 86%);
+}
+.main-nowPlayingBar-left::after {              /* red band */
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  background: var(--p5-red);
+  clip-path: polygon(0 8%, 100% 0, 92% 100%, 0 92%);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+@keyframes p5-breathe-bar {
+  from { clip-path: polygon(0 14%, 100% 4%, 95% 100%, 0 86%); }
+  to   { clip-path: polygon(0 4%, 98% 12%, 96% 92%, 0 100%); }
+}
+.main-nowPlayingBar-nowPlayingBar {
+  height: auto !important;
+  min-height: 88px !important;
+  padding-top: 12px !important;
+  padding-bottom: 10px !important;
+  align-items: center;
+}
+.main-nowPlayingBar-left * { color: var(--p5-on) !important; }
+.player-controls { margin-bottom: 4px; }
+.main-nowPlayingBar-left [data-testid="context-item-link"],
+.main-nowPlayingBar-left [data-testid="context-item-link"] * {
+  font-family: var(--p5-display) !important;
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+  line-height: 1.3 !important;
+  color: var(--p5-white) !important;
+  -webkit-text-stroke: 0.08em #000;
+  paint-order: stroke fill;
+}
+.main-nowPlayingWidget-coverArtContainer {
+  width: 0 !important;
+  min-width: 0 !important;
+  overflow: hidden;
+  margin: 0 !important;
+  opacity: 0;
+}
+.main-nowPlayingWidget-nowPlaying { padding-left: 12px; }
+.main-nowPlayingBar-left button:not(.main-nowPlayingWidget-coverArtButton) { transition: transform 0.3s var(--p5-spring); }
+.main-nowPlayingBar-left button:not(.main-nowPlayingWidget-coverArtButton):hover { transform: scale(1.25) rotate(-12deg); }
+
+/* Artist name tag (theme.js): a torn strip on the top edge */
+#p5-nameplate {
+  position: absolute;
+  top: -18px;
+  left: 24px;
+  z-index: 3;
+  max-width: 34%;
+  padding: 5px 18px 5px 14px;
+  font: 400 14px/1.3 var(--p5-heavy);
+  letter-spacing: 0.02em;
+  color: var(--p5-ink);
+  background: var(--p5-white);
+  clip-path: var(--p5-torn);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+#p5-nameplate.p5-pop { animation: p5-tag-in 0.55s var(--p5-spring) both; }
+@keyframes p5-tag-in {
+  0%   { transform: translateX(-60px) rotate(-3deg) scaleX(1.6); opacity: 0; }
+  60%  { transform: translateX(4px) rotate(-3deg) scaleX(0.92); opacity: 1; }
+  100% { transform: rotate(-3deg); }
+}
+
+/* "HOLD UP!" bubble when you pause (theme.js) */
+#p5-holdup {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  z-index: 6;
+  width: 150px;
+  height: 74px;
+  margin-left: -170px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  isolation: isolate;
+  font-size: 22px;
+}
+#p5-holdup::before,
+#p5-holdup::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--p5-spiky);
+}
+#p5-holdup::before { inset: -4px; background: #000; }
+#p5-holdup::after { inset: 2px; background: #fff; }
+#p5-holdup .p5-ransom { transform: rotate(-8deg); }
+#p5-holdup.p5-show { visibility: visible; animation: p5-holdup 1.7s var(--p5-spring) both; }
+@keyframes p5-holdup {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 1; }
+  18%  { transform: scale(1.1) rotate(4deg); }
+  26%  { transform: scale(1) rotate(-4deg); }
+  80%  { transform: scale(1) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(0.6) rotate(10deg) translateY(10px); opacity: 0; }
+}
+
+/* ---------- Confidant card (album art): a tarot card that flips in ---------- */
+#p5-card {
+  position: absolute;
+  right: 26px;
+  bottom: 6px;
+  z-index: 4;
+  width: 108px;
+  height: 164px;
+  padding: 7px 7px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  border: 3px solid var(--p5-white);
+  border-radius: 6px;
+  background: var(--p5-pat-phantom) 0 0 / 160px 160px, var(--p5-red);
+  box-shadow: 0 0 0 3px #000, 0 12px 24px rgba(0, 0, 0, 0.55), -6px -5px 0 3px var(--p5-cyan);
+  cursor: pointer;
+  color: var(--p5-white);
+  font-family: var(--p5-display);
+  transform: rotate(5deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--p5-spring), box-shadow 0.3s ease;
+}
+@keyframes p5-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -5px; }
+}
+#p5-card:hover {
+  transform: translateY(-28px) rotate(-3deg) scale(1.12);
+  box-shadow: 0 0 0 3px #000, 0 22px 34px rgba(0, 0, 0, 0.6), -8px -6px 0 3px var(--p5-cyan), 8px 8px 0 3px var(--p5-red);
+  animation-play-state: paused;
+}
+#p5-card:focus-visible { outline: 3px solid var(--p5-cyan); outline-offset: 6px; }
+#p5-card.p5-enter { animation: p5-card-in 0.85s var(--p5-out) both; }
+@keyframes p5-card-in {
+  0%   { transform: perspective(600px) translateY(70px) rotateY(-540deg) rotate(-20deg) scale(0.3); opacity: 0; }
+  20%  { opacity: 1; }
+  70%  { transform: perspective(600px) translateY(-10px) rotateY(10deg) rotate(8deg) scale(1.08); }
+  100% { transform: perspective(600px) rotate(5deg); }
+}
+#p5-card .p5-card-num {
+  align-self: center;
+  padding: 0 8px;
+  font-size: 17px;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  background: #000;
+  transform: rotate(-4deg);
+}
+#p5-card .p5-card-art {
+  flex: 1;
+  background: var(--spice-card) center / cover no-repeat;
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--p5-white);
+}
+#p5-card .p5-card-name {
+  margin: 0 -7px;
+  padding: 3px 4px 5px;
+  font: 400 11px/1.15 var(--p5-heavy);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--p5-ink);
+  background: var(--p5-white);
+}
+#p5-card .p5-card-who {
+  position: absolute;
+  right: -14px;
+  bottom: 30px;
+  max-width: 120%;
+  padding: 2px 9px;
+  font: italic 800 12px/1.3 var(--p5-cond);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: #000;
+  clip-path: var(--p5-torn);
+  transform: rotate(-7deg);
+}
+.Root__right-sidebar { margin-bottom: 58px; }
+
+/* ---------- Player controls ----------
+   Custom glyphs in ::before. Spotify turns ::before into a shifted round dot
+   while a toggle is on, so transform and border-radius are always reset. */
+.player-controls button,
+.main-nowPlayingBar-extraControls button {
+  position: relative;
+  border-radius: 0 !important;
+  transition: transform 0.3s var(--p5-spring), color 0.15s ease;
+}
+.player-controls__left > button,
+.player-controls__right > button { background: transparent !important; }
+.player-controls__left > button:first-child svg,
+[data-testid="control-button-skip-back"] svg,
+[data-testid="control-button-skip-forward"] svg,
+[data-testid="control-button-repeat"] svg { display: none !important; }
+.player-controls__left > button:first-child::before,
+[data-testid="control-button-skip-back"]::before,
+[data-testid="control-button-skip-forward"]::before,
+[data-testid="control-button-repeat"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 19px;
+  height: 19px;
+  transform: none !important;
+  border-radius: 0 !important;
+  background-color: var(--p5-white);
+  -webkit-mask: var(--p5-ico) center / contain no-repeat;
+  mask: var(--p5-ico) center / contain no-repeat;
+  filter: drop-shadow(2px 2px 0 #000);
+  transition: background-color 0.15s ease;
+}
+.player-controls__left > button:first-child { --p5-ico: var(--p5-ico-shuffle); }
+[data-testid="control-button-skip-back"]    { --p5-ico: var(--p5-ico-prev); }
+[data-testid="control-button-skip-forward"] { --p5-ico: var(--p5-ico-next); }
+[data-testid="control-button-repeat"]       { --p5-ico: var(--p5-ico-repeat); }
+.player-controls__left > button:first-child:hover:not(:disabled),
+[data-testid="control-button-repeat"]:hover:not(:disabled) { transform: scale(1.3) rotate(-10deg); }
+[data-testid="control-button-skip-back"]:hover:not(:disabled) { transform: scale(1.3) translateX(-3px) rotate(-10deg); }
+[data-testid="control-button-skip-forward"]:hover:not(:disabled) { transform: scale(1.3) translateX(3px) rotate(10deg); }
+.player-controls button:hover:not(:disabled)::before { background-color: var(--p5-red-hot); }
+.player-controls__left > button:active:not(:disabled),
+.player-controls__right > button:active:not(:disabled) { transform: scale(0.85); }
+.player-controls__left > button:first-child[aria-checked="true"]::before,
+[data-testid="control-button-repeat"][aria-checked="true"]::before,
+[data-testid="control-button-repeat"][aria-checked="mixed"]::before { background-color: var(--p5-cyan); }
+.player-controls__left > button:first-child[aria-checked="true"]::after,
+[data-testid="control-button-repeat"][aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--p5-red-hot);
+  clip-path: var(--p5-star);
+  border-radius: 0 !important;
+  animation: p5-spin 3s linear infinite;
+}
+[data-testid="control-button-repeat"][aria-checked="mixed"]::after {
+  content: "1";
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 !important;
+  background: var(--p5-red);
+  color: #fff;
+  font: 400 10px/14px var(--p5-heavy);
+  text-align: center;
+  box-shadow: 0 0 0 2px #000;
+  transform: rotate(10deg) !important;
+}
+.player-controls button:disabled { opacity: 0.35; }
+
+/* play / pause: a round face button like the battle menu's, red with a black
+   and a white ring; a red shard steps out behind it on hover. No spinning. */
+.player-controls [data-testid="control-button-playpause"] {
+  width: 46px !important;
+  height: 46px !important;
+  isolation: isolate;
+  background: transparent !important;
+  display: grid !important;
+  place-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  transition: transform 0.3s var(--p5-spring);
+}
+.player-controls [data-testid="control-button-playpause"]::before,
+.player-controls [data-testid="control-button-playpause"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.player-controls [data-testid="control-button-playpause"]::before {
+  inset: 0;
+  z-index: -1;
+  border-radius: 50% !important;
+  background: var(--spice-button, var(--p5-red));
+  box-shadow: 0 0 0 3px #0b0a0c, 0 0 0 6px #fff, 0 0 0 8px #0b0a0c, 3px 4px 0 8px rgba(0, 0, 0, 0.5);
+  transition: background-color var(--p5-accent-transition) ease;
+}
+.player-controls [data-testid="control-button-playpause"]::after {
+  inset: -4px -14px -6px -22px;
+  z-index: -2;
+  background: #fff;
+  clip-path: polygon(0 62%, 100% 18%, 74% 100%, 8% 100%);
+  opacity: 0;
+  transform: translateX(10px) scale(0.6);
+  transition: opacity 0.15s ease, transform 0.3s var(--p5-spring);
+}
+.player-controls [data-testid="control-button-playpause"]:hover::after { opacity: 1; transform: none; }
+.player-controls [data-testid="control-button-playpause"] > span,
+.player-controls [data-testid="control-button-playpause"] > span > span {
+  display: grid !important;
+  place-items: center;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.player-controls [data-testid="control-button-playpause"] svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--p5-on) !important;
+  color: var(--p5-on) !important;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6));
+}
+.player-controls [data-testid="control-button-playpause"]:hover { transform: scale(1.1); }
+.player-controls [data-testid="control-button-playpause"]:active { transform: scale(0.88); }
+body.p5-playpop .player-controls [data-testid="control-button-playpause"] svg { animation: p5-thump 0.45s var(--p5-spring); }
+@keyframes p5-thump {
+  0%   { transform: scale(0.4); }
+  100% { transform: none; }
+}
+.main-nowPlayingBar-extraControls button:hover:not(:disabled) { transform: scale(1.12); }
+
+/* Big play buttons on pages: style the inner layer, Spotify fades it in */
+.main-playButton-PlayButton button [class*="button-primary__inner"],
+[data-testid="play-button"] [class*="button-primary__inner"] {
+  background-color: var(--p5-red) !important;
+  color: var(--p5-on) !important;
+  box-shadow: 0 0 0 3px #000, -4px -4px 0 3px var(--p5-cyan) !important;
+  transition: transform 0.35s var(--p5-spring), background-color var(--p5-accent-transition) ease;
+}
+.main-playButton-PlayButton button svg,
+[data-testid="play-button"] svg { fill: var(--p5-on) !important; color: var(--p5-on) !important; }
+.main-playButton-PlayButton button:hover [class*="button-primary__inner"] { transform: scale(1.1) rotate(-12deg); }
+
+/* Progress and volume: slanted bars like the party list, red and white */
+.playback-bar .progress-bar,
+.volume-bar .progress-bar,
+.progress-bar {
+  --bg-color: rgba(255, 255, 255, 0.16) !important;
+  --progress-bar-height: 7px;
+  --progress-bar-radius: 0;
+}
+.playback-bar .progress-bar { --fg-color: var(--spice-button, var(--p5-red)) !important; }
+.volume-bar .progress-bar { --fg-color: var(--p5-pink) !important; }
+.progress-bar [class*="progressBar-backgroundColor"],
+.progress-bar .x-progressBar-progressBarBg { transform: skewX(-30deg); }
+.playback-bar .x-progressBar-fillColor { background: var(--p5-stripes) 0 0 / 24px 100%, var(--spice-button, var(--p5-red)) !important; }
+.volume-bar .x-progressBar-fillColor { background: var(--p5-pink) !important; }
+@keyframes p5-stripes-run { to { background-position: 24px 0, 0 0; } }
+.playback-bar::before,
+.volume-bar::before {
+  font: italic 800 13px/1 var(--p5-cond);
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+.volume-bar::before { content: "SP"; color: var(--p5-pink); }
+.progress-bar__slider {
+  width: 16px !important;
+  height: 16px !important;
+  background-color: var(--p5-white) !important;
+  border-radius: 0 !important;
+  clip-path: var(--p5-star);
+  box-shadow: none !important;
+  transition: transform 0.3s var(--p5-spring);
+}
+.progress-bar:hover .progress-bar__slider { transform: scale(1.3) rotate(36deg); }
+.main-playbackBarRemainingTime-container,
+.playback-bar__progress-time-elapsed,
+[data-testid="playback-position"],
+[data-testid="playback-duration"] {
+  font: italic 800 14px/1 var(--p5-cond) !important;
+  color: var(--p5-cyan) !important;
+}
+
+.main-coverSlotCollapsed-container img,
+.cover-art img { border-radius: 2px !important; }
+
+/* ==========================================================================
+   Play / song change: the weakness-hit cut-in, timed from the game at 60 fps.
+     0-100 ms   a thin jagged white slash runs across
+     100-190    it rips open into a torn wedge (thin left, wide right) with a
+                white paper edge; the cover shows inside, where the game shows
+                the character's eyes; the accent panel and "!!" slam in
+     220-320    white flash
+     190-600    hold, the cover drifts
+     600-880    the strip shreds into bands that fly off right with streaks
+   The scene behind is not darkened, as in the game.
+   ========================================================================== */
+#p5-callout {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  --wh-t: 1.6s;
+}
+#p5-callout.p5-show { visibility: visible; }
+#p5-callout > * { position: absolute; inset: 0; }
+#p5-callout .p5-wh-slash {
+  background: #fff;
+  -webkit-mask: var(--p5-wh-slash) 0 0 / 100% 100% no-repeat;
+  mask: var(--p5-wh-slash) 0 0 / 100% 100% no-repeat;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+#p5-callout .p5-wh-strip > * { position: absolute; inset: 0; }
+#p5-callout .p5-wh-paper {
+  background: #fff;
+  -webkit-mask: var(--p5-wh-paper) 0 0 / 100% 100% no-repeat;
+  mask: var(--p5-wh-paper) 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+}
+#p5-callout .p5-wh-ink {
+  background: #0b0a0c;
+  -webkit-mask: var(--p5-wh-ink) 0 0 / 100% 100% no-repeat;
+  mask: var(--p5-wh-ink) 0 0 / 100% 100% no-repeat;
+}
+#p5-callout .p5-wh-img {
+  overflow: hidden;
+  background: #111;
+  -webkit-mask: var(--p5-wh-img) 0 0 / 100% 100% no-repeat;
+  mask: var(--p5-wh-img) 0 0 / 100% 100% no-repeat;
+}
+/* the song: big letters across the strip, tilted with it; the artist under it */
+#p5-callout .p5-wh-img { background: var(--p5-halftone), #0b0a0c; }
+#p5-callout .p5-wh-text {
+  position: absolute;
+  left: 10%;
+  top: 57.5%;
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6vh;
+  transform: translateY(-50%) rotate(-5.5deg);
+  transform-origin: 0 50%;
+}
+#p5-callout .p5-wh-title {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 0.3em 0.08em 0.05em;
+  font: 400 var(--wh-size, 9vh)/1.05 var(--p5-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0.06em 0.06em 0 var(--spice-button, var(--p5-red));
+}
+#p5-callout .p5-wh-title::first-letter { color: var(--spice-button, var(--p5-red)); text-shadow: 0.06em 0.06em 0 #fff; }
+#p5-callout .p5-wh-artist {
+  margin-left: 2.4vw;
+  padding: 0.2vh 1.2vw 0.4vh;
+  font: italic 800 3.2vh/1.2 var(--p5-cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0b0a0c;
+  background: #fff;
+  clip-path: polygon(0.6vw 0, 100% 0, calc(100% - 0.6vw) 100%, 0 100%);
+}
+#p5-callout .p5-wh-artist:empty { display: none; }
+/* the accent panel on the right, behind the "!!" (the character colour in the game) */
+#p5-callout .p5-wh-accent {
+  position: absolute;
+  inset: 0;
+  background: var(--p5-halftone), var(--spice-button, var(--p5-red));
+  clip-path: polygon(80% 0, 100% 0, 100% 100%, 74% 100%);
+}
+#p5-callout .p5-wh-accent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0b0a0c;
+  clip-path: polygon(78% 0, 80.5% 0, 74.5% 100%, 72% 100%);
+}
+#p5-callout .p5-wh-strip:nth-of-type(2) { clip-path: inset(0 0 58% 0); }
+#p5-callout .p5-wh-strip:nth-of-type(3) { clip-path: inset(42% 0 30% 0); }
+#p5-callout .p5-wh-strip:nth-of-type(4) { clip-path: inset(70% 0 0 0); }
+#p5-callout .p5-wh-bang {
+  left: auto;
+  right: 2vw;
+  top: 1vh;
+  bottom: auto;
+  width: 24vw;
+  height: 62vh;
+  background: var(--p5-wh-bang) center / contain no-repeat;
+  filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, 0.4));
+  opacity: 0;
+}
+#p5-callout .p5-wh-flash { background: #fff; opacity: 0; }
+#p5-callout .p5-wh-streaks i {
+  position: absolute;
+  display: block;
+  height: 14px;
+  width: 38vw;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(0 50%, 100% 0, 92% 100%);
+  opacity: 0;
+}
+#p5-callout .p5-wh-streaks i:nth-child(1) { left: 6vw; top: 44vh; rotate: -11deg; }
+#p5-callout .p5-wh-streaks i:nth-child(2) { left: 20vw; top: 63vh; rotate: -4deg; height: 10px; background: #fff; }
+#p5-callout .p5-wh-streaks i:nth-child(3) { left: 2vw; top: 68vh; rotate: -3deg; }
+#p5-callout.p5-show .p5-wh-slash  { animation: p5-wh-slash var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-strip  { animation: p5-wh-open var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-strip:nth-of-type(2) { animation-name: p5-wh-open, p5-wh-off-a; animation-timing-function: linear, linear; animation-duration: var(--wh-t); }
+#p5-callout.p5-show .p5-wh-strip:nth-of-type(3) { animation-name: p5-wh-open, p5-wh-off-b; animation-timing-function: linear, linear; animation-duration: var(--wh-t); }
+#p5-callout.p5-show .p5-wh-strip:nth-of-type(4) { animation-name: p5-wh-open, p5-wh-off-c; animation-timing-function: linear, linear; animation-duration: var(--wh-t); }
+#p5-callout.p5-show .p5-wh-text   { animation: p5-wh-type var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-bang   { animation: p5-wh-bang var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-flash  { animation: p5-wh-flash var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-streaks i { animation: p5-wh-streak var(--wh-t) linear both; }
+#p5-callout.p5-show .p5-wh-streaks i:nth-child(2) { animation-delay: 0.03s; }
+
+/* percentages of 1.6 s: the entrance keeps its 0.9 s timing (6% = 100 ms),
+   then the card holds until 81% = 1.3 s and shreds away */
+@keyframes p5-wh-slash {
+  0% { opacity: 1; transform: scale(0, 1); animation-timing-function: cubic-bezier(0.3, 0.8, 0.4, 1); }
+  6.19% { opacity: 1; transform: scale(1, 1.6); }
+  9% { opacity: 1; transform: scale(1, 3); }
+  10.69%, 100% { opacity: 0; transform: scale(1, 3); }
+}
+@keyframes p5-wh-open {
+  0%, 5.62% { transform: scale(1, 0.03); opacity: 0; animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1); }
+  6.19% { transform: scale(1, 0.05); opacity: 1; }
+  10.12% { transform: scale(1.02, 1.12); opacity: 1; }
+  12.94% { transform: scale(1, 0.97); }
+  15.19% { transform: none; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes p5-wh-off-a {
+  0%, 80.88% { translate: 0 0; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  91.56% { translate: 34vw -2vh; opacity: 1; }
+  100% { translate: 80vw -4vh; opacity: 0; }
+}
+@keyframes p5-wh-off-b {
+  0%, 82% { translate: 0 0; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  92.12% { translate: 58vw 0; opacity: 1; }
+  100% { translate: 110vw 0; opacity: 0; }
+}
+@keyframes p5-wh-off-c {
+  0%, 80.31% { translate: 0 0; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  89.88% { translate: 18vw 2vh; opacity: 1; }
+  97.75% { translate: 50vw 3vh; opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes p5-wh-type {
+  0%, 7.88% { translate: 30vw 0; opacity: 0; animation-timing-function: cubic-bezier(0.2, 1.3, 0.4, 1); }
+  12.38% { translate: 0 0; opacity: 1; }
+  81.44% { translate: -1.5vw 0; opacity: 1; }
+  100% { translate: -2.5vw 0; opacity: 1; }
+}
+@keyframes p5-wh-bang {
+  0%, 8.44% { opacity: 0; transform: scale(1.9) rotate(-8deg); animation-timing-function: cubic-bezier(0.2, 1.3, 0.4, 1); }
+  12.38% { opacity: 1; transform: none; }
+  79.75% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  88.75% { opacity: 1; transform: translate(14vw, -3vh) skewX(-20deg); }
+  94.38%, 100% { opacity: 0; transform: translate(30vw, -5vh) skewX(-30deg); }
+}
+@keyframes p5-wh-flash {
+  0%, 13.5% { opacity: 0; }
+  15.19% { opacity: 0.55; }
+  20.25%, 100% { opacity: 0; }
+}
+@keyframes p5-wh-streak {
+  0%, 79.75% { opacity: 0; transform: translateX(-10vw) scaleX(0.3); }
+  84.25% { opacity: 1; transform: translateX(10vw) scaleX(1); }
+  95.5% { opacity: 1; transform: translateX(70vw) scaleX(0.6); }
+  100% { opacity: 0; transform: translateX(90vw) scaleX(0.2); }
+}
+
+/* backdrop: the screen behind dims while the card is up */
+#p5-callout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 40% 55%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.82));
+  opacity: 0;
+}
+#p5-callout.p5-show::before { animation: p5-wh-dim var(--wh-t) linear both; }
+@keyframes p5-wh-dim {
+  0%   { opacity: 0; }
+  7%   { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- What's new dialog ---------- */
+#p5-whats-new {
+  box-sizing: border-box;
+  width: min(600px, calc(100% - 40px));
+  max-height: calc(100% - 40px);
+  overflow: visible;
+  padding: 14px;
+  color: var(--p5-white);
+  background: transparent;
+  border: 0;
+  font: 600 16px/1.5 var(--p5-cond);
+  -webkit-app-region: no-drag;
+  animation: p5-dialog-in 0.6s var(--p5-spring) both;
+  isolation: isolate;
+}
+#p5-whats-new::before,
+#p5-whats-new::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--p5-jag-main);
+}
+#p5-whats-new::before { inset: 0; background: #fff; filter: drop-shadow(10px 10px 0 var(--p5-red)); }
+#p5-whats-new::after { inset: 8px; background: var(--p5-halftone), var(--p5-ink); background-color: var(--p5-ink); clip-path: polygon(0 1%, 100% 0, 99% 100%, 1% 99%); }
+@keyframes p5-dialog-in {
+  0%   { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+#p5-whats-new::backdrop { background: var(--p5-pat-phantom) 0 0 / 320px 320px; opacity: 0.9; }
+#p5-whats-new header { padding: 14px 20px 6px; }
+#p5-whats-new .p5-wn-kicker { margin: 0 0 10px; font-size: 26px; }
+#p5-whats-new h2 {
+  margin: 0;
+  font: 400 30px/1.15 var(--p5-display);
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.08em #000;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--p5-red);
+}
+#p5-whats-new .p5-wn-kicker .p5-ransom i { animation: p5-drop 0.5s var(--p5-spring) both; animation-delay: calc(0.25s + var(--i) * 0.04s); }
+#p5-whats-new .p5-releases { padding: 8px 20px 0 26px; }
+#p5-whats-new h3 { margin: 0 0 4px; font: 400 15px/1.5 var(--p5-heavy); color: var(--p5-gold); }
+#p5-whats-new ul { margin: 0 0 12px; padding-left: 22px; list-style: none; }
+#p5-whats-new li { position: relative; margin-bottom: 4px; }
+#p5-whats-new li::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 4px;
+  width: 15px;
+  height: 15px;
+  background: var(--p5-star-red) center / contain no-repeat;
+}
+#p5-whats-new button {
+  display: block;
+  margin: 4px 20px 16px auto;
+  padding: 6px 28px;
+  border: 0;
+  background: var(--p5-red);
+  color: var(--p5-white);
+  font: 400 17px/1.5 var(--p5-heavy);
+  letter-spacing: 0.04em;
+  clip-path: var(--p5-torn);
+  cursor: pointer;
+  transition: transform 0.3s var(--p5-spring), background-color 0.15s ease;
+}
+#p5-whats-new button:hover { transform: scale(1.1) rotate(-4deg); background: var(--p5-red-hot); }
+#p5-whats-new button:focus-visible { outline: 3px solid var(--p5-cyan); outline-offset: 3px; }
+
+/* ---------- Context menus ---------- */
+.main-contextMenu-menu,
+#context-menu ul {
+  background-color: #000 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 3px #fff, -6px -6px 0 3px var(--p5-cyan), 8px 8px 0 3px var(--p5-red) !important;
+  animation: p5-menu-in 0.3s var(--p5-spring) both;
+  transform-origin: top left;
+}
+@keyframes p5-menu-in {
+  0%   { transform: scale(0.85) rotate(-3deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.main-contextMenu-menuItemButton { transition: transform 0.25s var(--p5-spring); }
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus {
+  background: var(--p5-red) !important;
+  color: var(--p5-on) !important;
+  clip-path: polygon(0 10%, 100% 0, 99% 100%, 1% 92%);
+  transform: translateX(6px);
+}
+.main-contextMenu-menuItemButton:hover *,
+.main-contextMenu-menuItemButton:focus * { color: var(--p5-on) !important; fill: var(--p5-on); }
+
+/* ---------- Scrollbars & selection ---------- */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--p5-red);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 0;
+}
+.os-scrollbar-handle { background: rgba(var(--p5-red-rgb), 0.75) !important; border-radius: 0 !important; }
+::selection { background: var(--p5-red); color: #fff; }
+
+/* ==========================================================================
+   Inside the panels: Spotify's own pieces in P5 dress. Black tags with white
+   rims, pictures pasted on with a white border, red parallelogram buttons
+   like the site's BACK button, and Royal gold for the small honours.
+   ========================================================================== */
+:root {
+  --p5-gold: #e6b84c;
+  --p5-gold-grad: linear-gradient(135deg, #fff2c0 0%, #e6b84c 35%, #9e6d17 62%, #f7d983 100%);
+  --p5-rim: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+}
+/* body text: a bold condensed face instead of Spotify's round one */
+:root, .encore-dark-theme, .encore-base-set {
+  --encore-body-font-stack: "Barlow Condensed", "Arial Narrow", SpotifyMixUI, sans-serif !important;
+  --encore-title-font-stack: "Barlow Condensed", "Arial Narrow", SpotifyMixUI, sans-serif !important;
+  --encore-variable-font-stack: "Barlow Condensed", "Arial Narrow", SpotifyMixUI, sans-serif !important;
+}
+body { font-family: "Barlow Condensed", "Arial Narrow", SpotifyMixUI, sans-serif !important; letter-spacing: 0.015em; }
+
+/* the main box, composed like a P5 screen: a red halftone band with white
+   edges slashing across the top, huge faded words, the dark stars of the
+   official site underneath. It stays put while the content scrolls. */
+body.p5-bg .Root__main-view,
+body:not(.p5-bg) .Root__main-view {
+  background:
+    linear-gradient(166deg, transparent 0 9%, #fff 9% 9.7%, transparent 9.7% 10.6%, #fff 10.6% 11.2%, transparent 11.2%),
+    linear-gradient(166deg, transparent 0 11.2%, rgba(0, 0, 0, 0.28) 11.2% 34%, transparent 34%),
+    radial-gradient(circle, rgba(0, 0, 0, 0.3) 30%, transparent 33%) 0 0 / 8px 8px,
+    linear-gradient(166deg, transparent 0 11.2%, var(--spice-button, var(--p5-red)) 11.2% 33.4%, #fff 33.4% 34.4%, transparent 34.4%),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='900'><g font-family='Impact,Anton,Arial Black,sans-serif' fill='%231f1c21' transform='rotate(-8 700 450)'><text x='-40' y='330' font-size='300' letter-spacing='-6'>TAKE YOUR</text><text x='160' y='640' font-size='300' letter-spacing='-6'>TIME</text></g></svg>") center 70% / min(1400px, 110%) auto no-repeat,
+    var(--p5-pat-stars-dark) 0 0 / 420px 420px,
+    #0b0a0c !important;
+}
+/* the halftone only belongs on the red band */
+body .main-home-homeHeader,
+body .main-entityHeader-backgroundColor { opacity: 0 !important; }
+body .main-topBar-background { background-color: rgba(11, 10, 12, 0.96) !important; }
+
+/* ---- home shortcuts: black tags with a white rim, like the library ---- */
+.view-homeShortcutsGrid-grid { gap: 12px 16px !important; padding: 4px 6px; }
+.view-homeShortcutsGrid-shortcut {
+  filter: var(--p5-rim);
+  rotate: -1.2deg;
+  transition: translate 0.3s var(--p5-spring), filter 0.2s ease;
+}
+.view-homeShortcutsGrid-shortcut:nth-child(even) { rotate: 1deg; }
+.view-homeShortcutsGrid-shortcut:nth-child(4n+3) { rotate: -0.4deg; }
+.view-homeShortcutsGrid-draggable {
+  background: #0b0a0c !important;
+  border-radius: 0 !important;
+  clip-path: polygon(0 6%, 98.5% 0, 100% 92%, 1% 100%);
+}
+.view-homeShortcutsGrid-shortcut:nth-child(even) .view-homeShortcutsGrid-draggable { clip-path: polygon(1.5% 0, 100% 8%, 98.5% 100%, 0 94%); }
+.view-homeShortcutsGrid-imageWrapper,
+.view-homeShortcutsGrid-image { border-radius: 0 !important; }
+.view-homeShortcutsGrid-name {
+  font-family: var(--p5-display) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff !important;
+}
+.view-homeShortcutsGrid-name::first-letter { font-size: 1.3em; }
+.view-homeShortcutsGrid-shortcut:hover {
+  translate: 4px -3px;
+  filter: var(--p5-rim) drop-shadow(-12px 6px 0 var(--spice-button, var(--p5-red))) drop-shadow(4px -4px 0 var(--p5-cyan));
+}
+.view-homeShortcutsGrid-shortcut:hover .view-homeShortcutsGrid-name::first-letter { color: var(--p5-gold); }
+.view-homeShortcutsGrid-shortcut [class*="trailingOverlay"],
+.view-homeShortcutsGrid-shortcut [class*="Overlay"]:not([class*="PlayButton"]) { background: transparent !important; }
+
+/* ---- cards: the picture pasted on with a white border, the title as a tag ---- */
+.Root__main-view [data-encore-id="card"] {
+  background: none !important;
+  border-radius: 0 !important;
+  transition: transform 0.35s var(--p5-spring);
+}
+.Root__main-view [data-encore-id="card"]::before,
+.Root__main-view [data-encore-id="card"]::after { display: none !important; }
+.Root__main-view [data-encore-id="card"] .main-card-imageContainer {
+  rotate: -1.8deg;
+  transition: rotate 0.35s var(--p5-spring), translate 0.35s var(--p5-spring);
+}
+.Root__main-view [data-encore-id="card"] .main-cardImage-imageWrapper {
+  box-shadow: 0 0 0 5px #fff, 0 0 0 7px #0b0a0c, 9px 10px 0 7px rgba(0, 0, 0, 0.6);
+}
+.Root__main-view [data-encore-id="card"] .main-card-imageContainer { margin: 7px 7px 4px; }
+[role="row"] > [role="gridcell"]:nth-child(even) [data-encore-id="card"] .main-card-imageContainer { rotate: 2deg; }
+[role="row"] > [role="gridcell"]:nth-child(3n) [data-encore-id="card"] .main-card-imageContainer { rotate: -3.2deg; }
+.Root__main-view [data-encore-id="card"] [class*="card-title"] {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  box-sizing: border-box;
+  margin: -14px 10px 6px -2px !important;
+  padding: 3px 10px 4px;
+  background: #0b0a0c;
+  box-shadow: 0 0 0 2px #fff, 4px 4px 0 2px var(--spice-button, var(--p5-red));
+  rotate: -2deg;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  font-family: var(--p5-display) !important;
+  font-size: 16px !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.Root__main-view [data-encore-id="card"] [class*="card-title"] * { overflow-wrap: normal !important; word-break: normal !important; }
+[role="row"] > [role="gridcell"]:nth-child(even) [data-encore-id="card"] [class*="card-title"] { rotate: 1.5deg; margin-left: 8px !important; margin-right: 0 !important; }
+.Root__main-view [data-encore-id="card"] [class*="card-title"]:empty,
+.Root__main-view [data-encore-id="card"] [class*="card-title"]:not(:has([class*="line-clamp"]:not(:empty))) { display: none !important; }
+.Root__main-view [data-encore-id="card"] .main-cardImage-imageWrapper:not([class*="ircular"]) { border-radius: 0 !important; }
+.Root__main-view [data-encore-id="card"] .main-cardImage-imageWrapper:not([class*="ircular"]) img { border-radius: 0 !important; }
+.Root__main-view [data-encore-id="card"] [class*="line-clamp"] {
+  font-family: var(--p5-display) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em;
+  line-height: 1.15 !important;
+  text-transform: uppercase;
+  color: #fff !important;
+}
+.Root__main-view [data-encore-id="card"] .encore-text-body-small {
+  font-style: italic;
+  font-weight: 700 !important;
+  color: #cfcfcf !important;
+}
+.Root__main-view [data-encore-id="card"]:hover { transform: translateY(-6px); }
+.Root__main-view [data-encore-id="card"]:hover .main-card-imageContainer { rotate: 2.5deg; translate: 0 -2px; }
+.Root__main-view [data-encore-id="card"]:hover .main-cardImage-imageWrapper {
+  box-shadow: 0 0 0 5px #fff, 0 0 0 7px #0b0a0c, -12px 10px 0 7px var(--spice-button, var(--p5-red)), 9px -8px 0 7px var(--p5-cyan);
+}
+
+/* ---- buttons: parallelograms. Chips and "Show all" like the site's BACK button ---- */
+[data-encore-id="chip"] > [class*="legacy-chip__inner"] {
+  border-radius: 0 !important;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  padding-inline: 18px !important;
+  background: #0b0a0c !important;
+  color: #fff !important;
+  font-family: var(--p5-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+[data-encore-id="chip"] { filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.6)); }
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"] {
+  background: var(--spice-button, var(--p5-red)) !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+[data-encore-id="listRow"] [class*="list-row__slot"] > a,
+.main-nowPlayingView-section button[class*="legacy-button-tertiary"]:not([aria-label]),
+.Root__right-sidebar button[class*="legacy-button-secondary"],
+.main-view-container button[class*="legacy-button-secondary"] {
+  display: inline-block;
+  padding: 3px 16px 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  background: var(--spice-button, var(--p5-red)) !important;
+  color: #fff !important;
+  font-family: var(--p5-display) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  box-shadow: inset 0 0 0 2px #fff;
+  transition: translate 0.25s var(--p5-spring);
+}
+[data-encore-id="listRow"] [class*="list-row__slot"] > a:hover,
+.Root__right-sidebar button[class*="legacy-button-secondary"]:hover { translate: 3px -2px; background: #0b0a0c !important; }
+[data-encore-id="listRow"] [class*="list-row__slot"] > a *,
+.Root__right-sidebar button[class*="legacy-button-secondary"] * { color: inherit !important; }
+
+/* ---- top bar: the search box as a white slanted tag, round buttons as stars ---- */
+.main-globalNav-searchInput,
+.main-globalNav-searchInputWrapper input {
+  border-radius: 0 !important;
+}
+.main-globalNav-searchInputWrapper {
+  filter: drop-shadow(0 0 0 #000) drop-shadow(4px 4px 0 var(--spice-button, var(--p5-red)));
+}
+.main-globalNav-searchInputWrapper input.main-topBar-searchBar {
+  background: #fff !important;
+  color: #0b0a0c !important;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  box-shadow: inset 0 0 0 3px #0b0a0c !important;
+  font-family: var(--p5-cond) !important;
+  font-weight: 800 !important;
+  font-style: italic;
+  font-size: 16px !important;
+}
+.main-globalNav-searchInputWrapper input.main-topBar-searchBar::placeholder { color: #555 !important; text-transform: uppercase; }
+.main-globalNav-searchInputWrapper svg { fill: #0b0a0c !important; color: #0b0a0c !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"],
+.Root__globalNav [class*="globalNav"] button[aria-label="Home"] {
+  border-radius: 0 !important;
+  background: #0b0a0c !important;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  color: #fff !important;
+  transition: background-color 0.2s ease, rotate 0.35s var(--p5-spring);
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:hover { background: var(--spice-button, var(--p5-red)) !important; rotate: 45deg; }
+.Root__globalNav button[class*="legacy-button-tertiary"]:hover svg { rotate: -45deg; }
+.Root__globalNav button[class*="legacy-button-tertiary"] svg { transition: rotate 0.35s var(--p5-spring); }
+
+/* ---- right sidebar: each section a Confidant profile box: black inside a
+   thick red frame with a thin white edge, its label a red tab on the frame ---- */
+.Root__right-sidebar section,
+.Root__right-sidebar .main-nowPlayingView-section {
+  background: #0b0a0c !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 5px var(--spice-button, var(--p5-red)), 0 0 0 8px #fff, 7px 8px 0 8px rgba(0, 0, 0, 0.55);
+  margin: 18px 12px 14px !important;
+  overflow: visible !important;
+  rotate: -0.6deg;
+}
+.Root__right-sidebar section:nth-of-type(even) { rotate: 0.6deg; }
+.Root__right-sidebar section h2,
+.Root__right-sidebar .main-nowPlayingView-section h2 {
+  display: inline-block;
+  margin: -22px 0 4px -14px !important;
+  padding: 3px 14px 4px 12px;
+  font-family: var(--p5-display) !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff !important;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(0 12%, 100% 0, 94% 100%, 3% 88%);
+  filter: none;
+}
+.Root__right-sidebar section h2::first-letter,
+.Root__right-sidebar .main-nowPlayingView-section h2::first-letter { font-size: 1.3em; }
+.Root__right-sidebar section h2 *,
+.Root__right-sidebar .main-nowPlayingView-section h2 * { color: #fff !important; }
+
+/* ---- headings: the big page title gets a gold "Royal" edge ---- */
+.main-entityHeader-title,
+.main-entityHeader-title h1 {
+  text-shadow: 0.06em 0.06em 0 var(--spice-button, var(--p5-red)), 0.1em 0.1em 0 var(--p5-gold);
+}
+#p5-card { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--p5-gold), 6px 8px 0 5px rgba(0, 0, 0, 0.5); }
+/* keep the volume and the other right-hand controls clear of the card */
+.main-nowPlayingBar-right { padding-right: 150px !important; box-sizing: border-box; }
+
+/* ---- playlist pages: the cover pasted on, track names in the menu face ---- */
+.main-entityHeader-imageContainer,
+.main-entityHeader-image {
+  border-radius: 0 !important;
+}
+.main-entityHeader-imageContainer {
+  rotate: -2.5deg;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 9px #0b0a0c, 12px 13px 0 9px var(--spice-button, var(--p5-red)) !important;
+}
+.main-trackList-rowTitle {
+  font-family: var(--p5-display) !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.main-trackList-rowImage { border-radius: 0 !important; box-shadow: 0 0 0 2px #fff; rotate: -3deg; }
+.main-trackList-trackListRow:hover .main-trackList-rowImage { rotate: 3deg; }
+.main-yourLibraryX-header button[class*="legacy-button"]:has(> span + span),
+.main-yourLibraryX-header button[class*="legacy-button-secondary"] {
+  border-radius: 0 !important;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  background: var(--spice-button, var(--p5-red)) !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 2px #fff;
+  font-family: var(--p5-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---- back / forward: white arrow tags, red on hover ---- */
+.Root__globalNav button[aria-label="Go back"],
+.Root__globalNav button[aria-label="Go forward"] {
+  width: 46px !important;
+  height: 30px !important;
+  margin-inline: 2px;
+  rotate: 0deg !important;
+  background: #fff !important;
+  color: #0b0a0c !important;
+  opacity: 1 !important;
+  clip-path: polygon(30% 0, 100% 0, 88% 100%, 18% 100%, 0 50%) !important;
+}
+.Root__globalNav button[aria-label="Go forward"] { clip-path: polygon(0 0, 70% 0, 100% 50%, 82% 100%, 12% 100%) !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go back"] svg,
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go forward"] svg { fill: #0b0a0c !important; color: #0b0a0c !important; rotate: 0deg !important; width: 18px !important; height: 18px !important; opacity: 1 !important; }
+.Root__globalNav button[aria-label="Go back"]:hover:not(:disabled),
+.Root__globalNav button[aria-label="Go forward"]:hover:not(:disabled) { background: var(--spice-button, var(--p5-red)) !important; rotate: 0deg !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go back"]:hover:not(:disabled) svg,
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go forward"]:hover:not(:disabled) svg { fill: #fff !important; color: #fff !important; }
+.Root__globalNav button[aria-label="Go back"]:disabled,
+.Root__globalNav button[aria-label="Go forward"]:disabled { background: #3a383c !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go back"]:disabled svg,
+.Root__globalNav button[class*="legacy-button-tertiary"][aria-label="Go forward"]:disabled svg { fill: #77747a !important; color: #77747a !important; }
+
+/* ---- page tag: big, like the site's "Protagonist" ---- */
+#p5-page-tag { font-size: 23px; top: -14px; max-width: 30%; }
+#p5-page-tag::before { width: 26px; height: 26px; }
+
+/* ==========================================================================
+   Stickers: every icon button is a black sticker cut slightly out of square
+   with a thick white rim (the rim is the button's own padding, so it follows
+   the cut), tilted its own way; red when on or hovered. Tag buttons (chips,
+   Show all, Follow, Create) are the same cut with a full white border.
+   ========================================================================== */
+:root {
+  --p5-badge: polygon(9% 12%, 93% 0, 100% 86%, 0 100%);
+  --p5-badge-b: polygon(0 4%, 96% 14%, 89% 100%, 7% 91%);
+  --p5-tagcut: polygon(0 4px, 100% 0, calc(100% - 4px) 100%, 3px calc(100% - 2px));
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]),
+.player-controls__left > button,
+.player-controls__right > button,
+.main-nowPlayingBar-extraControls button {
+  width: 36px !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 3px !important;
+  background: linear-gradient(#0b0a0c, #0b0a0c) content-box, #fff !important;
+  clip-path: var(--p5-badge) !important;
+  rotate: -4deg !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:nth-of-type(even),
+.Root__globalNav :nth-child(even) > button[class*="legacy-button-tertiary"],
+.player-controls__left > button:nth-child(even),
+.player-controls__right > button:nth-child(even),
+.main-nowPlayingBar-extraControls :nth-child(even) > button,
+.main-nowPlayingBar-extraControls > button:nth-child(even) {
+  clip-path: var(--p5-badge-b) !important;
+  rotate: 5deg !important;
+}
+.Root__globalNav button[class*="legacy-button-tertiary"] svg,
+.main-nowPlayingBar-extraControls button svg { fill: #fff !important; color: #fff !important; rotate: 0deg !important; width: 16px; height: 16px; }
+.Root__globalNav button[class*="legacy-button-tertiary"]:hover:not(:disabled):not([aria-label="Go back"]):not([aria-label="Go forward"]),
+.player-controls__left > button:hover:not(:disabled),
+.player-controls__right > button:hover:not(:disabled),
+.main-nowPlayingBar-extraControls button:hover:not(:disabled),
+.player-controls__left > button[aria-checked="true"],
+.player-controls__right > button[aria-checked="true"],
+.player-controls__right > button[aria-checked="mixed"],
+.main-nowPlayingBar-extraControls button[aria-pressed="true"],
+.main-nowPlayingBar-extraControls button[data-active="true"] {
+  background: linear-gradient(var(--spice-button, var(--p5-red)), var(--spice-button, var(--p5-red))) content-box, #fff !important;
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:hover:not(:disabled) { rotate: -4deg !important; transform: scale(1.12); }
+.Root__globalNav button[class*="legacy-button-tertiary"]:hover svg { rotate: 0deg !important; }
+.player-controls button:hover:not(:disabled)::before { background-color: #fff !important; }
+.player-controls button::before { filter: none !important; }
+/* no more spinning stars under the toggles: red fill means on */
+.player-controls__left > button:first-child[aria-checked="true"]::after,
+[data-testid="control-button-repeat"][aria-checked="true"]::after { display: none !important; }
+[data-testid="control-button-repeat"][aria-checked="mixed"]::after { top: -2px; right: -2px; }
+.main-nowPlayingBar-extraControls button::after,
+.main-nowPlayingBar-extraControls button::before { display: none !important; }
+
+/* tag buttons: a full white border that follows the cut */
+[data-encore-id="chip"] > [class*="legacy-chip__inner"],
+[data-encore-id="listRow"] [class*="list-row__slot"] > a,
+.Root__right-sidebar button[class*="legacy-button-secondary"],
+.main-view-container button[class*="legacy-button-secondary"],
+.main-yourLibraryX-header button[class*="legacy-button"]:has(> span + span),
+.main-yourLibraryX-header button[class*="legacy-button-secondary"] {
+  clip-path: var(--p5-tagcut) !important;
+  border: 3px solid #fff !important;
+  box-shadow: none !important;
+}
+[data-encore-id="chip"] { filter: none; rotate: -2deg; }
+[data-encore-id="chip"]:nth-child(even) { rotate: 1.5deg; }
+[data-encore-id="chip"] > [class*="legacy-chip__inner"] { padding: 2px 14px !important; }
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"] { scale: 1.08; }
+[data-encore-id="listRow"] [class*="list-row__slot"] > a { rotate: -3deg; padding: 4px 14px 5px !important; font-size: 14px !important; }
+[data-encore-id="listRow"] [class*="list-row__slot"] > a::after { content: " \25B6"; font-size: 0.75em; }
+.Root__right-sidebar button[class*="legacy-button-secondary"] { rotate: 2deg; }
+
+/* ==========================================================================
+   Player bar: the battle HUD. Two white slashes frame the controls, the
+   time bar is a thick slanted gauge with a white frame, the times are big.
+   ========================================================================== */
+.main-nowPlayingBar-container::after {
+  background:
+    linear-gradient(106deg, transparent 0 37.6%, #fff 37.6% 38.2%, transparent 38.2% 39%, #fff 39% 39.3%, transparent 39.3% 60.7%, #fff 60.7% 61%, transparent 61% 61.8%, #fff 61.8% 62.4%, transparent 62.4%),
+    linear-gradient(106deg, transparent 0 39.3%, rgba(255, 255, 255, 0.07) 39.3% 60.7%, transparent 60.7%),
+    var(--p5-halftone),
+    var(--p5-ink) !important;
+}
+.playback-bar .progress-bar { --progress-bar-height: 11px; }
+.volume-bar .progress-bar { --progress-bar-height: 8px; }
+.progress-bar .x-progressBar-progressBarBg {
+  background: #0b0a0c !important;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0b0a0c;
+}
+.main-playbackBarRemainingTime-container,
+.playback-bar__progress-time-elapsed,
+[data-testid="playback-position"],
+[data-testid="playback-duration"] {
+  font: 400 18px/1 var(--p5-display) !important;
+  letter-spacing: 0.04em;
+  color: #fff !important;
+  -webkit-text-stroke: 4px #0b0a0c;
+  paint-order: stroke fill;
+  rotate: -4deg;
+}
+
+/* ---- main panel: the city at the bottom, under the content ---- */
+.Root__main-view::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64%;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--p5-img-tokyo, url("p5-bg-tokyo.jpg")) center 28% / cover no-repeat;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 55%);
+  mask: linear-gradient(to bottom, transparent 0%, #000 60%);
+  opacity: 0.38;
+  filter: brightness(0.8);
+}
+.Root__main-view > * { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Speech balloons: black, a spike on the left, a white rim from the parent's
+   filter (clip-path would cut a border). Section titles are ransom notes in
+   one (theme.js adds the letters; Spotify's own title stays as the link).
+   ========================================================================== */
+:root {
+  --p5-balloon-lg: polygon(22px 5px, 100% 0, calc(100% - 12px) 100%, 24px calc(100% - 4px), 19px 70%, 0 80%, 15px 50%, 21px 30%);
+  --p5-balloon-sm: polygon(11px 2px, 100% 0, calc(100% - 6px) 100%, 12px calc(100% - 2px), 9px 72%, 0 82%, 8px 48%);
+}
+.Root__main-view section h2.p5-rh {
+  position: relative;
+  padding: 0 !important;
+  margin: 8px 0 6px 4px !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 27px !important;
+  filter: var(--p5-rim) drop-shadow(6px 7px 0 rgba(0, 0, 0, 0.55));
+  transform: rotate(-1.5deg);
+  overflow: visible !important;
+}
+.Root__main-view section h2.p5-rh .p5-rh-rest {
+  margin-left: 0.35em;
+  font: 400 0.82em/1 var(--p5-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+.Root__main-view section h2.p5-rh > :not(.p5-ransom) {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+}
+.Root__main-view section h2.p5-rh > .p5-ransom {
+  display: inline-flex;
+  padding: 7px 30px 9px 30px;
+  background: #0b0a0c;
+  clip-path: var(--p5-balloon-lg);
+  line-height: 1;
+}
+.Root__main-view section h2.p5-rh::after {       /* the white tab on the right end */
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: -16px;
+  width: 26px;
+  height: 18px;
+  background: #fff;
+  clip-path: polygon(0 40%, 80% 0, 100% 46%, 14% 100%);
+}
+.Root__main-view section h2.p5-rh::first-letter { float: none; background: none; padding: 0; margin: 0; }
+.Root__main-view section:hover h2.p5-rh > .p5-ransom i { animation: p5-letter-hop 0.4s var(--p5-spring) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes p5-letter-hop { 40% { translate: 0 -5px; } }
+
+/* chips and Show all: small balloons */
+[data-encore-id="chip"],
+[data-encore-id="listRow"] [class*="list-row__slot"]:has(> a) { filter: var(--p5-rim) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.5)) !important; }
+[data-encore-id="chip"] > [class*="legacy-chip__inner"],
+[data-encore-id="listRow"] [class*="list-row__slot"] > a {
+  border: 0 !important;
+  clip-path: var(--p5-balloon-sm) !important;
+  padding-left: 18px !important;
+  padding-right: 14px !important;
+}
+[data-encore-id="listRow"] [class*="list-row__slot"] > a { padding-top: 6px !important; padding-bottom: 7px !important; }
+
+/* home shortcuts: battle commands. The cover is the round button on the
+   left with a white ring; a red shard juts out behind each tag. */
+.view-homeShortcutsGrid-shortcut { position: relative; isolation: isolate; }
+.view-homeShortcutsGrid-shortcut::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7px -14px 10px 30%;
+  background: var(--spice-button, var(--p5-red));
+  clip-path: polygon(0 30%, 88% 0, 100% 14%, 70% 40%, 96% 100%, 10% 62%);
+  pointer-events: none;
+}
+.view-homeShortcutsGrid-shortcut:nth-child(even)::before { inset: 8px -12px -8px 40%; clip-path: polygon(6% 20%, 100% 60%, 84% 100%, 0 70%); }
+.view-homeShortcutsGrid-imageWrapper {
+  margin: 5px 4px 5px 7px;
+  border-radius: 50% !important;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0b0a0c;
+  height: auto !important;
+  aspect-ratio: 1;
+  align-self: center;
+  width: 44px !important;
+  flex: 0 0 44px;
+}
+.view-homeShortcutsGrid-image { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 50% !important; }
+
+/* top-bar icons: drawn stickers (white, black outline, red knock-down) */
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]):is([aria-label="ivLyrics"], [aria-label="Listening Stats"], [aria-label="Marketplace"], [aria-label="Home"], [aria-label="Browse"], [aria-label="What's New"], [aria-label="Listening activity"]) {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  background: none !important;
+  clip-path: none !important;
+  rotate: -6deg !important;
+  overflow: visible !important;
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]):is([aria-label="Listening Stats"], [aria-label="Home"], [aria-label="Listening activity"]) { rotate: 5deg !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]):is([aria-label="ivLyrics"], [aria-label="Listening Stats"], [aria-label="Marketplace"], [aria-label="Home"], [aria-label="Browse"], [aria-label="What's New"], [aria-label="Listening activity"]) > :not(div:empty) { opacity: 0 !important; }
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]):is([aria-label="ivLyrics"], [aria-label="Listening Stats"], [aria-label="Marketplace"], [aria-label="Home"], [aria-label="Browse"], [aria-label="What's New"], [aria-label="Listening activity"])::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  background: var(--p5-ni) center / contain no-repeat;
+  pointer-events: none;
+  transition: transform 0.3s var(--p5-spring);
+}
+.Root__globalNav button[class*="legacy-button-tertiary"]:not([aria-label="Go back"]):not([aria-label="Go forward"]):not([aria-label="Clear search field"]):is([aria-label="ivLyrics"], [aria-label="Listening Stats"], [aria-label="Marketplace"], [aria-label="Home"], [aria-label="Browse"], [aria-label="What's New"], [aria-label="Listening activity"]):hover::after { transform: scale(1.18) rotate(-8deg); }
+.Root__globalNav button[aria-label="ivLyrics"]           { --p5-ni: var(--p5-ni-lyrics); }
+.Root__globalNav button[aria-label="Listening Stats"]    { --p5-ni: var(--p5-ni-stats); }
+.Root__globalNav button[aria-label="Marketplace"]        { --p5-ni: var(--p5-ni-market); }
+.Root__globalNav button[aria-label="Home"]               { --p5-ni: var(--p5-ni-home); }
+.Root__globalNav button[aria-label="Browse"]             { --p5-ni: var(--p5-ni-browse); }
+.Root__globalNav button[aria-label="What's New"]         { --p5-ni: var(--p5-ni-bell); }
+.Root__globalNav button[aria-label="Listening activity"] { --p5-ni: var(--p5-ni-friends); }
+
+/* small labels over the background ("Made for", "More like"): white with a
+   black outline, never grey on red */
+.Root__main-view [data-encore-id="listRow"] p[class*="list-row-title"],
+.Root__main-view [data-encore-id="listRow"] p[class*="encore-text-marginal"] {
+  color: #fff !important;
+  font: 400 13px/1.2 var(--p5-display) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 3px #0b0a0c;
+  paint-order: stroke fill;
+}
+
+/* the active choice must read without colour: selected chips flip to white
+   with black letters (red only on hover) */
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"] {
+  background: #fff !important;
+  color: #0b0a0c !important;
+}
+[data-encore-id="chip"] > [class*="legacy-chip__inner--selected"] * { color: #0b0a0c !important; }
+[data-encore-id="chip"]:has(> [class*="legacy-chip__inner--selected"]) {
+  filter: drop-shadow(0 0 0 #000) drop-shadow(2px 0 0 #0b0a0c) drop-shadow(-2px 0 0 #0b0a0c) drop-shadow(0 2px 0 #0b0a0c) drop-shadow(0 -2px 0 #0b0a0c) drop-shadow(4px 5px 0 var(--spice-button, var(--p5-red))) !important;
+}
+
+/* guiding line: a sharp white wedge flies in from the left and points at
+   the playlist under the pointer (or keyboard focus), then holds still */
+.main-yourLibraryX-listItem > div { position: relative; }
+.main-yourLibraryX-listItem > div::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  width: 44px;
+  height: 20px;
+  margin-top: -10px;
+  z-index: 2;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 20% 50%);
+  filter: drop-shadow(2px 2px 0 #0b0a0c);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: transform 0.16s var(--p5-out);
+}
+.main-yourLibraryX-listItem:hover > div::after,
+.main-yourLibraryX-listItem:focus-within > div::after { transform: none; }
+
+/* ==========================================================================
+   Lists read on their own: every list row (tracks, search results) is a
+   solid black slab with a white edge, so the city never shows through text.
+   The row under the pointer is selected whole, in red, like the game.
+   ========================================================================== */
+.Root__main-view [role="grid"] [role="row"]:not(:has([data-encore-id="card"])) {
+  position: relative;
+  background: rgba(11, 10, 12, 0.94) !important;
+  box-shadow: inset 3px 0 0 #fff, 0 1px 0 rgba(255, 255, 255, 0.18);
+  margin-bottom: 3px;
+}
+.Root__main-view [role="grid"] [role="row"]:not(:has([data-encore-id="card"])):nth-child(even) { background: rgba(26, 24, 28, 0.95) !important; }
+.Root__main-view [role="grid"] [role="row"]:not(:has([data-encore-id="card"])):not(:has(.main-trackList-trackListRow)):hover,
+.Root__main-view [role="grid"] [role="row"]:not(:has([data-encore-id="card"])):not(:has(.main-trackList-trackListRow)):focus-within {
+  background: var(--spice-button, var(--p5-red)) !important;
+  box-shadow: inset 6px 0 0 #fff;
+}
+.Root__main-view [role="grid"] [role="row"]:not(:has([data-encore-id="card"])):hover *:not(button):not(svg):not(path) { color: #fff !important; }
+.main-trackList-trackList { background: rgba(11, 10, 12, 0.94); box-shadow: 0 0 0 3px #fff, 6px 7px 0 3px rgba(0, 0, 0, 0.5); padding: 4px 6px; }
+/* the city and big letters belong to Home; other pages keep a quiet ground */
+body:not([data-p5page="home"]) .Root__main-view::before { opacity: 0.12; }
+/* search: the chip bar clears the panel's slanted top edge */
+.search-searchCategory-categoryGrid { padding-top: 26px !important; }
+
+/* the playing track keeps Spotify's accent title, and its row gets a red band
+   on the left edge */
+.main-trackList-trackListRow:has(.main-trackList-playingIcon, img[src*="equaliser"]) { box-shadow: inset 8px 0 0 var(--spice-button, var(--p5-red)); }
+.main-trackList-trackListRow:has(.main-trackList-playingIcon, img[src*="equaliser"]) .main-trackList-rowMainContentTitle { font-weight: 700 !important; }
+
+/* ---------- Calm mode (menu: Animations off) and reduced motion ---------- */
+body.p5-still #p5-card,
+body.p5-still .p5-decor i,
+body.p5-still .main-nowPlayingBar-left::before,
+body.p5-still #p5-page-tag::before,
+body.p5-still .playback-bar .x-progressBar-fillColor,
+body.p5-still .player-controls button::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

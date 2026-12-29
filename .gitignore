@@ -1,0 +1,12 @@
+# editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+# scratch
+*.tmp
+*.log
+# test zips
+dist/
+# local build output
+tools/build/preview.png
