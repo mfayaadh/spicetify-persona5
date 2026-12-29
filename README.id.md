@@ -18,6 +18,10 @@ Tema **Persona 5 Royal** tidak resmi untuk Spotify, dibuat dengan [Spicetify](ht
 - **Delapan scene:** Royal, Tokyo Skyline, Shibuya Crossing, Phantom Billboards, Phantom, Mementos, Velvet Room dan Calling Card.
 - **Pengaturan:** menu profil → **Persona 5 Royal**. Pilihannya: Album colors, Animations, Song cut-in dan Page transition. Animations off mempertahankan tampilan tapi menghentikan gerakan.
 
+## Cara install
+
+**Marketplace (paling mudah):** di Spotify buka **Marketplace** → **Themes**, cari **Persona 5 Royal**, lalu **Install**. Butuh [Spicetify](https://spicetify.app) dan [Marketplace](https://github.com/spicetify/marketplace) terlebih dahulu.
+
 ## Cara install (dari zip uji)
 
 Butuh Spotify dari spotify.com (versi Microsoft Store tidak bisa diberi tema) dan [Spicetify](https://spicetify.app).
