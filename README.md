@@ -1,5 +1,8 @@
 # Persona 5 Royal — Spicetify Theme
 
+> [!WARNING]
+> **Still in development.** Expect bugs and things that change between updates. Found one? [Open an issue](https://github.com/mfayaadh/spicetify-persona5/issues) with a screenshot.
+
 [Bahasa Indonesia](README.id.md)
 
 ![Persona 5 Royal theme preview](preview.png)
